@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react"; // useState = penerapan STATE
 import {
   View,
   Text,
@@ -9,48 +9,25 @@ import {
   TouchableOpacity,
 } from "react-native";
 
-/*
-  Import SafeAreaView agar tampilan tidak tertutup notch/status bar.
-  useRouter digunakan untuk navigasi antar halaman pada expo-router.
-  Icon dari lucide-react-native dipakai sebagai navbar icon.
-*/
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Home, Menu, Backpack, User } from "lucide-react-native";
 
-/*
-=================================
-GEARCAMP - HOME SCREEN
-Halaman utama aplikasi
-=================================
-*/
+// 🔹 Import DATA & CHILD COMPONENT (Props akan dikirim ke sini)
+import { kategoriCamping } from "../src/data/categories";
+import CategoryItem from "../src/components/CategoryItem";
 
 export default function HomeScreen() {
 
-  /*
-    Hook router digunakan untuk berpindah halaman
-    tanpa reload aplikasi (client-side navigation).
-  */
   const router = useRouter();
 
-  /*
-    Data kategori camping disimpan dalam array object.
-    Data ini dirender secara dinamis menggunakan map()
-    sehingga mudah ditambah tanpa mengubah UI utama.
-  */
-  const kategoriCamping = [
-    { icon: "⛺", title: "Tenda" },
-    { icon: "🛌", title: "Sleeping" },
-    { icon: "🍳", title: "Cooking" },
-    { icon: "🔦", title: "Lampu" },
-    { icon: "🎒", title: "Carrier" },
-    { icon: "🧊", title: "Matras" },
-    { icon: "🧥", title: "Jaket Outdoor" },
-  ];
+  // 🔹 STATE utama (Parent Component)
+  // menyimpan kategori yang dipilih user
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
   /*
-    Data rekomendasi gear.
-    Digunakan untuk membuat card rekomendasi secara otomatis.
+    Data rekomendasi (static data)
+    tidak terkait state & props
   */
   const rekomendasiGear = [
     { title: "Carrier 60L", desc: "Ideal untuk camping 2–3 hari." },
@@ -60,17 +37,11 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-
-      {/* Mengatur warna teks status bar */}
       <StatusBar barStyle="light-content" />
 
-      {/* 
-        ScrollView memungkinkan halaman bisa discroll.
-        Vertical indicator dimatikan agar UI lebih clean.
-      */}
       <ScrollView showsVerticalScrollIndicator={false}>
         
-        {/* HEADER APLIKASI */}
+        {/* 🔹 Header aplikasi */}
         <View style={styles.header}>
           <Text style={styles.title}>GearCamp</Text>
           <Text style={styles.subtitle}>
@@ -78,10 +49,7 @@ export default function HomeScreen() {
           </Text>
         </View>
 
-        {/* 
-          Hero image sebagai banner visual aplikasi
-          diambil dari URL online (Unsplash).
-        */}
+        {/* 🔹 Hero Image */}
         <Image
           source={{
             uri:
@@ -90,10 +58,7 @@ export default function HomeScreen() {
           style={styles.heroImage}
         />
 
-        {/* 
-          Tombol navigasi cepat menuju halaman
-          pengelolaan gear (CRUD).
-        */}
+        {/* 🔹 Navigasi ke halaman CRUD */}
         <TouchableOpacity
           style={styles.mainButton}
           onPress={() => router.push("/gear/listgearsaya")}
@@ -107,16 +72,15 @@ export default function HomeScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Kategori Camping</Text>
 
-          {/* 
-            Scroll horizontal kategori.
-            Data dirender otomatis menggunakan map().
-          */}
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             {kategoriCamping.map((item, index) => (
-              <View key={index} style={styles.circleCategory}>
-                <Text style={styles.circleIcon}>{item.icon}</Text>
-                <Text style={styles.circleText}>{item.title}</Text>
-              </View>
+              <CategoryItem
+                key={index}
+                item={item} 
+                // 🔹 PROPS FUNCTION:
+                // child mengirim event → parent update STATE
+                onPress={() => setSelectedCategory(item.title)}
+              />
             ))}
           </ScrollView>
         </View>
@@ -125,9 +89,6 @@ export default function HomeScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Rekomendasi Gear</Text>
 
-          {/* 
-            Card rekomendasi dibuat dinamis dari array data.
-          */}
           {rekomendasiGear.map((gear, index) => (
             <View key={index} style={styles.card}>
               <Text style={styles.cardTitle}>{gear.title}</Text>
@@ -136,17 +97,11 @@ export default function HomeScreen() {
           ))}
         </View>
 
-        {/* Spacer agar konten tidak tertutup navbar fixed */}
         <View style={{ height: 90 }} />
       </ScrollView>
 
-      {/* 
-        Navbar dibuat fixed menggunakan position:absolute
-        sehingga tetap tampil di bawah layar.
-        Setiap icon melakukan navigasi halaman berbeda.
-      */}
+      {/* 🔹 Bottom Navigation */}
       <View style={styles.navbar}>
-
         <TouchableOpacity onPress={() => router.push("/")}>
           <Home color="#22C55E" size={22} />
         </TouchableOpacity>
@@ -164,16 +119,12 @@ export default function HomeScreen() {
         <TouchableOpacity onPress={() => router.push("/profile")}>
           <User color="#94A3B8" size={22} />
         </TouchableOpacity>
-
       </View>
     </SafeAreaView>
   );
 }
 
-/*
-  StyleSheet digunakan agar styling lebih optimal
-  dan performa lebih baik dibanding inline style.
-*/
+/* 🔹 Style hanya untuk tampilan UI */
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -198,7 +149,6 @@ const styles = StyleSheet.create({
     marginVertical: 12,
   },
 
-  /* Tombol utama navigasi CRUD */
   mainButton: {
     backgroundColor: "#22C55E",
     padding: 14,
@@ -220,29 +170,6 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
 
-  /* Style kategori berbentuk lingkaran */
-  circleCategory: {
-    alignItems: "center",
-    marginRight: 16,
-  },
-
-  circleIcon: {
-    width: 70,
-    height: 70,
-    borderRadius: 35,
-    backgroundColor: "#1F2937",
-    textAlign: "center",
-    lineHeight: 70,
-    fontSize: 28,
-  },
-
-  circleText: {
-    color: "#E5E7EB",
-    marginTop: 6,
-    fontSize: 12,
-  },
-
-  /* Card rekomendasi */
   card: {
     backgroundColor: "#1E293B",
     borderRadius: 14,
@@ -260,7 +187,6 @@ const styles = StyleSheet.create({
     color: "#CBD5F5",
   },
 
-  /* Navbar fixed bawah */
   navbar: {
     position: "absolute",
     bottom: 0,
