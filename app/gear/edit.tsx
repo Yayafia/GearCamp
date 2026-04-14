@@ -5,132 +5,108 @@ import {
   StyleSheet,
   TextInput,
   TouchableOpacity,
-  StatusBar,
   Alert,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Picker } from "@react-native-picker/picker";
 import { useRouter, useLocalSearchParams } from "expo-router";
-
-/*
-=================================
-GEARCAMP - EDIT GEAR
-CRUD → UPDATE
-=================================
-*/
 
 export default function EditGear() {
   const router = useRouter();
   const params = useLocalSearchParams();
 
-  // ambil data dari halaman sebelumnya
   const [namaGear, setNamaGear] = useState(
     (params.nama as string) || ""
   );
 
-  const [deskripsi, setDeskripsi] = useState(
-    (params.desc as string) || ""
+  const [kategori, setKategori] = useState(
+    (params.kategori as string) || "Tenda"
   );
 
   const handleUpdate = () => {
-    if (!namaGear || !deskripsi) {
-      Alert.alert("Error", "Semua field wajib diisi");
+    if (!namaGear) {
+      Alert.alert("Error", "Nama gear wajib diisi");
       return;
     }
 
-    // nanti bisa diganti database / async storage
     Alert.alert("Berhasil", "Gear berhasil diperbarui!");
-
     router.replace("/gear/listgearsaya");
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" />
-
+    <View style={styles.container}>
       <Text style={styles.title}>Edit Gear</Text>
 
-      {/* INPUT NAMA */}
       <TextInput
         style={styles.input}
-        placeholder="Nama Gear"
-        placeholderTextColor="#94A3B8"
         value={namaGear}
         onChangeText={setNamaGear}
-      />
-
-      {/* INPUT DESKRIPSI */}
-      <TextInput
-        style={[styles.input, { height: 120 }]}
-        placeholder="Deskripsi Gear"
+        placeholder="Nama Gear"
         placeholderTextColor="#94A3B8"
-        multiline
-        value={deskripsi}
-        onChangeText={setDeskripsi}
       />
 
-      {/* BUTTON UPDATE */}
+      <Picker
+        selectedValue={kategori}
+        dropdownIconColor="#FFF"
+        style={styles.picker}
+        onValueChange={(value) => setKategori(value)}
+      >
+        <Picker.Item label="Tenda" value="Tenda" />
+        <Picker.Item label="Sleeping" value="Sleeping" />
+        <Picker.Item label="Cooking" value="Cooking" />
+        <Picker.Item label="Lampu" value="Lampu" />
+        <Picker.Item label="Carrier" value="Carrier" />
+        <Picker.Item label="Matras" value="Matras" />
+        <Picker.Item label="Jaket Outdoor" value="Jaket Outdoor" />
+      </Picker>
+
       <TouchableOpacity
         style={styles.button}
         onPress={handleUpdate}
       >
         <Text style={styles.buttonText}>Update Gear</Text>
       </TouchableOpacity>
-
-      {/* BUTTON BATAL */}
-      <TouchableOpacity
-        onPress={() => router.back()}
-        style={styles.cancelBtn}
-      >
-        <Text style={styles.cancelText}>Batal</Text>
-      </TouchableOpacity>
-    </SafeAreaView>
+    </View>
   );
 }
 
-/* ================= STYLE ================= */
-
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#020617",
-    padding: 20,
+  container:{
+    flex:1,
+    backgroundColor:"#020617",
+    padding:20,
   },
 
-  title: {
-    fontSize: 24,
-    fontWeight: "bold",
-    color: "#E5E7EB",
-    marginBottom: 20,
+  title:{
+    fontSize:24,
+    fontWeight:"bold",
+    color:"#FFF",
+    marginBottom:20,
   },
 
-  input: {
-    backgroundColor: "#1E293B",
-    borderRadius: 12,
-    padding: 14,
-    color: "#E5E7EB",
-    marginBottom: 16,
+  input:{
+    backgroundColor:"#1E293B",
+    color:"#FFF",
+    padding:14,
+    borderRadius:12,
+    marginBottom:16,
   },
 
-  button: {
-    backgroundColor: "#22C55E",
-    padding: 14,
-    borderRadius: 12,
-    alignItems: "center",
+  picker:{
+    backgroundColor:"#1E293B",
+    color:"#FFF",
+    borderRadius:12,
+    marginBottom:16,
   },
 
-  buttonText: {
-    color: "#FFF",
-    fontWeight: "bold",
-    fontSize: 16,
+  button:{
+    backgroundColor:"#22C55E",
+    padding:14,
+    borderRadius:12,
+    alignItems:"center",
   },
 
-  cancelBtn: {
-    alignItems: "center",
-    marginTop: 15,
-  },
-
-  cancelText: {
-    color: "#94A3B8",
-    fontSize: 14,
+  buttonText:{
+    color:"#FFF",
+    fontWeight:"bold",
   },
 });

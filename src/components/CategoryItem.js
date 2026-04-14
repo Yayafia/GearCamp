@@ -1,20 +1,22 @@
 import React from "react";
 import { Text, TouchableOpacity, StyleSheet } from "react-native";
 
-// 🔹 CHILD COMPONENT
-// menerima props dari parent (index.tsx)
+/*
+  CHILD COMPONENT CategoryItem
+  Menerima props item dan onPress dari parent (index.tsx)
+*/
 export default function CategoryItem({ item, onPress }) {
   return (
     <TouchableOpacity
       style={styles.circleCategory}
-      onPress={onPress} // 🔹 menjalankan function dari parent
+      onPress={onPress}
     >
-      {/* 🔹 data icon dari props */}
+      {/* Icon kategori camping */}
       <Text style={styles.circleIcon}>
         {item.icon}
       </Text>
 
-      {/* 🔹 data title dari props */}
+      {/* Nama kategori */}
       <Text style={styles.circleText}>
         {item.title}
       </Text>
@@ -22,7 +24,9 @@ export default function CategoryItem({ item, onPress }) {
   );
 }
 
-/* Style khusus component */
+/*
+  Styling component CategoryItem
+*/
 const styles = StyleSheet.create({
   circleCategory: {
     alignItems: "center",
