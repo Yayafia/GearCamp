@@ -10,21 +10,36 @@ import {
 
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { Home, Menu, Backpack, User } from "lucide-react-native";
+import {
+  Home,
+  Menu,
+  Backpack,
+  User,
+} from "lucide-react-native";
 
 import GearCard from "../src/components/GearCard";
 
+/*
+  Halaman katalog gear
+  Mendukung filter kategori
+  dan stack navigation ke detail
+*/
 export default function KatalogScreen() {
   const router = useRouter();
 
-  /* Ambil kategori dari Home Screen */
+  /*
+    Ambil kategori dari halaman Home
+  */
   const params = useLocalSearchParams();
 
-  const [selectedCategory, setSelectedCategory] = useState(
-    params.category || "Semua"
-  );
+  const [selectedCategory, setSelectedCategory] =
+    useState(
+      params.category || "Semua"
+    );
 
-  /* Data katalog gear */
+  /*
+    Data katalog gear camping
+  */
   const katalogGear = [
     {
       title: "Tenda Dome 2P",
@@ -52,12 +67,15 @@ export default function KatalogScreen() {
     },
   ];
 
-  /* Filter gear berdasarkan kategori */
+  /*
+    Filter data berdasarkan kategori
+  */
   const filteredGear =
     selectedCategory === "Semua"
       ? katalogGear
       : katalogGear.filter(
-          (item) => item.kategori === selectedCategory
+          (item) =>
+            item.kategori === selectedCategory
         );
 
   const kategoriFilter = [
@@ -73,10 +91,16 @@ export default function KatalogScreen() {
       <StatusBar barStyle="light-content" />
 
       <ScrollView showsVerticalScrollIndicator={false}>
-        <Text style={styles.title}>Katalog Gear</Text>
+        {/* Judul halaman */}
+        <Text style={styles.title}>
+          Katalog Gear
+        </Text>
 
         {/* Filter kategori */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+        >
           {kategoriFilter.map((kategori, index) => (
             <TouchableOpacity
               key={index}
@@ -85,7 +109,9 @@ export default function KatalogScreen() {
                 selectedCategory === kategori &&
                   styles.activeFilterBtn,
               ]}
-              onPress={() => setSelectedCategory(kategori)}
+              onPress={() =>
+                setSelectedCategory(kategori)
+              }
             >
               <Text
                 style={[
@@ -100,27 +126,39 @@ export default function KatalogScreen() {
           ))}
         </ScrollView>
 
-        {/* Render katalog */}
+        {/* Render card gear */}
         {filteredGear.map((item, index) => (
-          <GearCard key={index} item={item} />
+          <GearCard
+            key={index}
+            item={item}
+          />
         ))}
 
         <View style={{ height: 90 }} />
       </ScrollView>
 
-      {/* Navbar */}
+      {/* Bottom Navigation */}
       <View style={styles.navbar}>
-        <TouchableOpacity onPress={() => router.push("/")}>
+        <TouchableOpacity
+          onPress={() => router.push("/")}
+        >
           <Home color="#94A3B8" size={22} />
         </TouchableOpacity>
 
+        {/* Halaman aktif */}
         <Menu color="#22C55E" size={22} />
 
-        <TouchableOpacity onPress={() => router.push("/gear/listgearsaya")}>
+        <TouchableOpacity
+          onPress={() =>
+            router.push("/gear/listgearsaya")
+          }
+        >
           <Backpack color="#94A3B8" size={22} />
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={() => router.push("/profile")}>
+        <TouchableOpacity
+          onPress={() => router.push("/profile")}
+        >
           <User color="#94A3B8" size={22} />
         </TouchableOpacity>
       </View>
@@ -128,12 +166,57 @@ export default function KatalogScreen() {
   );
 }
 
+/* Styling halaman katalog */
 const styles = StyleSheet.create({
-  container:{flex:1,backgroundColor:"#020617",paddingHorizontal:16},
-  title:{fontSize:28,fontWeight:"bold",color:"#E5E7EB",marginTop:10,marginBottom:14},
-  filterBtn:{paddingHorizontal:16,paddingVertical:8,backgroundColor:"#1E293B",borderRadius:20,marginRight:10,marginBottom:16},
-  activeFilterBtn:{backgroundColor:"#22C55E"},
-  filterText:{color:"#CBD5F5"},
-  activeFilterText:{color:"#FFF",fontWeight:"bold"},
-  navbar:{position:"absolute",bottom:0,width:"100%",backgroundColor:"#111827",flexDirection:"row",justifyContent:"space-around",paddingVertical:12},
+  container: {
+    flex: 1,
+    backgroundColor: "#020617",
+    paddingHorizontal: 16,
+  },
+
+  title: {
+    fontSize: 28,
+    fontWeight: "bold",
+    color: "#E5E7EB",
+    marginTop: 10,
+    marginBottom: 14,
+  },
+
+  /*
+    Button filter kategori
+  */
+  filterBtn: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    backgroundColor: "#1E293B",
+    borderRadius: 20,
+    marginRight: 10,
+    marginBottom: 16,
+  },
+
+  activeFilterBtn: {
+    backgroundColor: "#22C55E",
+  },
+
+  filterText: {
+    color: "#CBD5F5",
+  },
+
+  activeFilterText: {
+    color: "#FFF",
+    fontWeight: "bold",
+  },
+
+  /*
+    Bottom navbar
+  */
+  navbar: {
+    position: "absolute",
+    bottom: 0,
+    width: "100%",
+    backgroundColor: "#111827",
+    flexDirection: "row",
+    justifyContent: "space-around",
+    paddingVertical: 12,
+  },
 });

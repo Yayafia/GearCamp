@@ -1,62 +1,98 @@
 import React from "react";
-import { View, Text, Image, StyleSheet } from "react-native";
+import {
+  View,
+  Text,
+  Image,
+  StyleSheet,
+  TouchableOpacity,
+} from "react-native";
+
+import { useRouter } from "expo-router";
 
 /*
-  Component reusable card katalog gear
+  Card katalog reusable
+  ketika diklik akan menuju halaman detail gear
 */
+
 export default function GearCard({ item }) {
+  const router = useRouter();
+
   return (
-    <View style={styles.card}>
+    <TouchableOpacity
+      style={styles.card}
+      onPress={() =>
+        router.push({
+          pathname: "/detailgear",
+          params: {
+            title: item.title,
+            desc: item.desc,
+            category: item.kategori,
+
+            /*
+              kirim gambar asli dari item katalog
+              agar halaman detail menyesuaikan
+            */
+            img: item.img,
+          },
+        })
+      }
+    >
       {/* Gambar gear */}
-      <Image source={{ uri: item.img }} style={styles.image} />
+      <Image
+        source={{ uri: item.img }}
+        style={styles.image}
+      />
 
       <View style={styles.cardContent}>
-        {/* Label kategori */}
-        <Text style={styles.category}>{item.kategori}</Text>
+        {/* Kategori warna hijau */}
+        <Text style={styles.category}>
+          {item.kategori}
+        </Text>
 
         {/* Nama gear */}
-        <Text style={styles.cardTitle}>{item.title}</Text>
+        <Text style={styles.cardTitle}>
+          {item.title}
+        </Text>
 
-        {/* Deskripsi gear */}
-        <Text style={styles.desc}>{item.desc}</Text>
+        {/* Deskripsi */}
+        <Text style={styles.desc}>
+          {item.desc}
+        </Text>
       </View>
-    </View>
+    </TouchableOpacity>
   );
 }
 
-/*
-  Styling card katalog
-*/
 const styles = StyleSheet.create({
-  card:{
-    backgroundColor:"#1E293B",
-    borderRadius:14,
-    marginBottom:16,
-    overflow:"hidden",
+  card: {
+    backgroundColor: "#1E293B",
+    borderRadius: 14,
+    marginBottom: 16,
+    overflow: "hidden",
   },
 
-  image:{
-    width:"100%",
-    height:160,
+  image: {
+    width: "100%",
+    height: 160,
   },
 
-  cardContent:{
-    padding:14,
+  cardContent: {
+    padding: 14,
   },
 
-  category:{
-    color:"#22C55E",
-    fontSize:12,
-    marginBottom:4,
+  category: {
+    color: "#22C55E",
+    fontSize: 12,
+    marginBottom: 4,
   },
 
-  cardTitle:{
-    fontSize:18,
-    fontWeight:"bold",
-    color:"#E5E7EB",
+  cardTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#E5E7EB",
   },
 
-  desc:{
-    color:"#CBD5F5",
+  desc: {
+    color: "#CBD5F5",
   },
 });

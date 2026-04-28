@@ -85,14 +85,32 @@ export default function HomeScreen() {
         {/* Section Rekomendasi Gear */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Rekomendasi Gear</Text>
+           {rekomendasiGear.map((gear, index) => (
+            <TouchableOpacity
+            key={index}
+            style={styles.card}
+            onPress={() =>
+              router.push({
+                pathname: "/detailgear",
+                params: {
+                  title: gear.title,
+                  desc: gear.desc,
+                  category: "Recommended Gear",
+                },
+              })
+            }>
+      {/* Nama gear */}
+      <Text style={styles.cardTitle}>
+        {gear.title}
+      </Text>
 
-          {rekomendasiGear.map((gear, index) => (
-            <View key={index} style={styles.card}>
-              <Text style={styles.cardTitle}>{gear.title}</Text>
-              <Text style={styles.cardDesc}>{gear.desc}</Text>
-            </View>
-          ))}
-        </View>
+      {/* Deskripsi singkat */}
+      <Text style={styles.cardDesc}>
+        {gear.desc}
+      </Text>
+    </TouchableOpacity>
+  ))}
+</View>
 
         {/* Spacer bawah */}
         <View style={{ height: 90 }} />
