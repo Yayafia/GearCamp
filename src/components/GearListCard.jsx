@@ -9,8 +9,11 @@ import {
 import { Picker } from "@react-native-picker/picker";
 
 /*
-  Component reusable card untuk list gear saya
+  🔹 CARD LIST GEAR SAYA
+  - Digunakan di GearListScreen
+  - Support edit, hapus, ubah status
 */
+
 export default function GearListCard({
   item,
   onDelete,
@@ -19,18 +22,18 @@ export default function GearListCard({
 }) {
   return (
     <View style={styles.card}>
-
-      {/* Nama gear */}
+      
+      {/* 🔹 Nama Gear */}
       <Text style={styles.nama}>{item.nama}</Text>
 
-      {/* Kategori gear */}
+      {/* 🔹 Kategori */}
       <Text style={styles.kategori}>{item.kategori}</Text>
 
-      {/* Dropdown status gear */}
+      {/* 🔹 Dropdown status */}
       <Picker
         selectedValue={item.status}
-        dropdownIconColor="#FFF"
         style={styles.picker}
+        dropdownIconColor="#FFF"
         onValueChange={(value) =>
           onStatusChange(item.id, value)
         }
@@ -39,7 +42,7 @@ export default function GearListCard({
         <Picker.Item label="✅ Siap" value="Siap" />
       </Picker>
 
-      {/* Tombol aksi CRUD */}
+      {/* 🔹 Tombol aksi */}
       <View style={styles.actionRow}>
         <TouchableOpacity onPress={onEdit}>
           <Text style={styles.edit}>Edit</Text>
@@ -49,13 +52,11 @@ export default function GearListCard({
           <Text style={styles.delete}>Hapus</Text>
         </TouchableOpacity>
       </View>
+
     </View>
   );
 }
 
-/*
-  Styling card gear saya
-*/
 const styles = StyleSheet.create({
   card: {
     backgroundColor: "#1E293B",
@@ -63,36 +64,29 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     marginBottom: 14,
   },
-
   nama: {
     color: "#FFF",
     fontSize: 18,
     fontWeight: "bold",
   },
-
   kategori: {
     color: "#94A3B8",
     marginTop: 4,
   },
-
   picker: {
     color: "#FFF",
     marginTop: 8,
     backgroundColor: "#0F172A",
-    borderRadius: 10,
   },
-
   actionRow: {
     flexDirection: "row",
     marginTop: 10,
     gap: 20,
   },
-
   edit: {
     color: "#38BDF8",
     fontWeight: "bold",
   },
-
   delete: {
     color: "#EF4444",
     fontWeight: "bold",

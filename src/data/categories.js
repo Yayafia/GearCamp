@@ -1,12 +1,10 @@
-// 🔹 DATA SOURCE (dipisahkan dari UI)
-// agar mudah dikelola & reusable
-
-export const kategoriCamping = [
-  { icon: "⛺", title: "Tenda" },
-  { icon: "🛌", title: "Sleeping" },
-  { icon: "🍳", title: "Cooking" },
-  { icon: "🔦", title: "Lampu" },
-  { icon: "🎒", title: "Carrier" },
-  { icon: "🧊", title: "Matras" },
-  { icon: "🧥", title: "Jaket Outdoor" },
+const kategoriCamping = [
+  { title: "Tenda", icon: "⛺" },
+  { title: "Sleeping", icon: "🛏️" },
+  { title: "Masak", icon: "🍳" },
+  { title: "Pencahayaan", icon: "🔦" },
+  { title: "Furniture", icon: "🪑" },
+  { title: "Aksesoris", icon: "🎒" },
 ];
+
+export default kategoriCamping;

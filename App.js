@@ -1,85 +1,112 @@
 import React from "react";
-import { ScrollView, StyleSheet, Text, View, StatusBar } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { Bell } from "lucide-react-native";
-import { colors, fontType } from "./assets/theme";
-import ListGear from "./src/components/ListGear";
-import { useFonts } from "expo-font";
+import { NavigationContainer } from "@react-navigation/native";
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+
+import { Home, Menu, Backpack, User } from "lucide-react-native";
+
+// 🔹 import screen (tetap)
+import HomeScreen from "./src/screens/HomeScreen";
+import KatalogScreen from "./src/screens/KatalogScreen";
+import GearListScreen from "./src/screens/GearListScreen";
+import ProfileScreen from "./src/screens/ProfileScreen";
+import DetailGearScreen from "./src/screens/DetailGearScreen";
+
+const Tab = createBottomTabNavigator();
+const Stack = createNativeStackNavigator();
 
 /*
-  Halaman utama aplikasi GearCamp
-  Menampilkan header + kategori + katalog gear outdoor
+  🔹 STACK untuk katalog + detail
+  - Tidak diubah
 */
-
-export default function App() {
-  const [loaded] = useFonts(fontType);
-
-  // Tunggu font selesai load
-  if (!loaded) {
-    return null;
-  }
-
+function KatalogStack() {
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor={colors.white()} />
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      
+      {/* 🔥 HALAMAN KATALOG */}
+      <Stack.Screen name="KatalogMain" component={KatalogScreen} />
 
-      {/* HEADER */}
-      <View style={styles.header}>
-        <Text style={styles.title}>GearCamp</Text>
-        <Bell color={colors.black()} size={24} />
-      </View>
+      {/* 🔥 HALAMAN DETAIL */}
+      <Stack.Screen name="DetailGear" component={DetailGearScreen} />
 
-      {/* KATEGORI */}
-      <View style={styles.categoryContainer}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <Text style={styles.categoryActive}>Popular</Text>
-          <Text style={styles.category}>Tenda</Text>
-          <Text style={styles.category}>Tas</Text>
-          <Text style={styles.category}>Sepatu</Text>
-          <Text style={styles.category}>Aksesoris</Text>
-        </ScrollView>
-      </View>
-
-      {/* LIST PRODUK */}
-      <ListGear />
-    </SafeAreaView>
+    </Stack.Navigator>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.white(),
-  },
+/*
+  🔹 TAB NAVIGATION (NAVBAR TETAP)
+  - HANYA FIX di bagian Katalog
+*/
+function TabNavigator() {
+  return (
+    <Tab.Navigator
+      screenOptions={{
+        headerShown: false,
+        tabBarStyle: {
+          backgroundColor: "#111827",
+        },
+      }}
+    >
+      {/* 🔹 TAB HOME (tidak diubah) */}
+      <Tab.Screen
+        name="Home"
+        component={HomeScreen}
+        options={{
+          tabBarIcon: () => <Home color="#22C55E" />,
+        }}
+      />
 
-  header: {
-    paddingHorizontal: 24,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    height: 52,
-  },
+      {/* 🔥 FIX UTAMA DI SINI */}
+      <Tab.Screen
+        name="Katalog"
+        component={KatalogStack}
+        options={{
+          tabBarIcon: () => <Menu color="#22C55E" />,
+        }}
 
-  title: {
-    fontSize: 22,
-    fontFamily: "Pjs-Bold",
-  },
+        /*
+          🔥 FIX:
+          - Setiap klik tab Katalog
+          - SELALU kembali ke KatalogMain
+          - Tidak nyangkut di DetailGear
+        */
+        listeners={({ navigation }) => ({
+          tabPress: () => {
+            navigation.navigate("Katalog", {
+              screen: "KatalogMain",
+            });
+          },
+        })}
+      />
 
-  categoryContainer: {
-    marginVertical: 12,
-    paddingLeft: 24,
-  },
+      {/* 🔹 TAB GEAR (tidak diubah) */}
+      <Tab.Screen
+        name="Gear"
+        component={GearListScreen}
+        options={{
+          tabBarIcon: () => <Backpack color="#22C55E" />,
+        }}
+      />
 
-  category: {
-    marginRight: 16,
-    fontSize: 14,
-    color: colors.grey(),
-  },
+      {/* 🔹 TAB PROFILE (tidak diubah) */}
+      <Tab.Screen
+        name="Profile"
+        component={ProfileScreen}
+        options={{
+          tabBarIcon: () => <User color="#22C55E" />,
+        }}
+      />
+    </Tab.Navigator>
+  );
+}
 
-  categoryActive: {
-    marginRight: 16,
-    fontSize: 14,
-    color: colors.green(),
-    fontWeight: "bold",
-  },
-});
+/*
+  🔹 ROOT APP (tidak diubah)
+*/
+export default function App() {
+  return (
+    <NavigationContainer>
+      <TabNavigator />
+    </NavigationContainer>
+  );
+}
