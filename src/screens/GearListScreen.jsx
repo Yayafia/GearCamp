@@ -6,13 +6,15 @@ import {
   FlatList,
   TouchableOpacity,
   TextInput,
-  Modal, // 🔥 tambahan
 } from "react-native";
 
 import GearListCard from "../components/GearListCard";
 
 export default function GearListScreen() {
 
+  /*
+    🔥 DATA GEAR
+  */
   const [gear, setGear] = useState([
     {
       id: "1",
@@ -29,23 +31,52 @@ export default function GearListScreen() {
   ]);
 
   /*
-    🔥 STATE MODAL (GANTI showForm)
+    🔥 STATE FORM TAMBAH
   */
-  const [modalVisible, setModalVisible] = useState(false);
-  const [isEdit, setIsEdit] = useState(false);
-  const [selectedGear, setSelectedGear] = useState(null);
+  const [showForm, setShowForm] = useState(false);
+
   const [namaBaru, setNamaBaru] = useState("");
   const [kategoriBaru, setKategoriBaru] = useState("");
 
   /*
-    🔥 DELETE
+    🔥 STATE EDIT
+  */
+  const [editId, setEditId] = useState(null);
+
+  /*
+    🔥 TAMBAH DATA
+  */
+  const tambahGear = () => {
+
+    if (!namaBaru || !kategoriBaru) {
+      alert("Isi semua data");
+      return;
+    }
+
+    setGear([
+      ...gear,
+      {
+        id: Date.now().toString(),
+        nama: namaBaru,
+        kategori: kategoriBaru,
+        status: "Belum Dicek",
+      },
+    ]);
+
+    setNamaBaru("");
+    setKategoriBaru("");
+    setShowForm(false);
+  };
+
+  /*
+    🔥 HAPUS DATA
   */
   const hapusGear = (id) => {
     setGear(gear.filter((item) => item.id !== id));
   };
 
   /*
-    🔥 UPDATE STATUS
+    🔥 UBAH STATUS
   */
   const ubahStatus = (id, statusBaru) => {
     setGear(
@@ -58,120 +89,128 @@ export default function GearListScreen() {
   };
 
   /*
-    🔥 SAVE (TAMBAH + EDIT)
+    🔥 EDIT DATA
   */
-  const handleSave = () => {
-    if (isEdit) {
-      const updated = gear.map((g) =>
-        g.id === selectedGear.id
-          ? { ...g, nama: namaBaru, kategori: kategoriBaru }
-          : g
-      );
-      setGear(updated);
-    } else {
-      setGear([
-        ...gear,
-        {
-          id: Date.now().toString(),
-          nama: namaBaru,
-          kategori: kategoriBaru,
-          status: "Belum Dicek",
-        },
-      ]);
-    }
+  const editGear = () => {
 
-    setModalVisible(false);
+    setGear(
+      gear.map((item) =>
+        item.id === editId
+          ? {
+              ...item,
+              nama: namaBaru,
+              kategori: kategoriBaru,
+            }
+          : item
+      )
+    );
+
+    setEditId(null);
     setNamaBaru("");
     setKategoriBaru("");
-    setIsEdit(false);
+    setShowForm(false);
   };
 
   return (
     <View style={styles.container}>
 
+      {/* 🔥 TITLE */}
       <Text style={styles.title}>🎒 Gear Saya</Text>
 
-      {/* 🔹 LIST */}
+      {/* 🔥 FORM INPUT */}
+      {showForm && (
+        <View style={styles.formContainer}>
+
+          {/* 🔥 INPUT NAMA */}
+          <TextInput
+            placeholder="Nama Gear"
+            placeholderTextColor="#94A3B8"
+            value={namaBaru}
+            onChangeText={setNamaBaru}
+            style={styles.input}
+          />
+
+          {/* 🔥 INPUT KATEGORI */}
+          <TextInput
+            placeholder="Kategori Gear"
+            placeholderTextColor="#94A3B8"
+            value={kategoriBaru}
+            onChangeText={setKategoriBaru}
+            style={styles.input}
+          />
+
+          {/* 🔥 BUTTON SIMPAN */}
+          <TouchableOpacity
+            style={styles.saveButton}
+            onPress={() => {
+              if (editId) {
+                editGear();
+              } else {
+                tambahGear();
+              }
+            }}
+          >
+            <Text style={styles.saveText}>
+              {editId ? "Update Gear" : "Tambah Gear"}
+            </Text>
+          </TouchableOpacity>
+
+        </View>
+      )}
+
+      {/* 🔥 LIST GEAR */}
       <FlatList
         data={gear}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <GearListCard
             item={item}
+
+            /*
+              🔥 DELETE
+            */
             onDelete={() => hapusGear(item.id)}
 
-            // 🔥 FIX EDIT (GANTI ALERT)
+            /*
+              🔥 EDIT
+            */
             onEdit={() => {
-              setIsEdit(true);
-              setSelectedGear(item);
+              setShowForm(true);
+              setEditId(item.id);
               setNamaBaru(item.nama);
               setKategoriBaru(item.kategori);
-              setModalVisible(true);
             }}
 
+            /*
+              🔥 STATUS
+            */
             onStatusChange={ubahStatus}
           />
         )}
       />
 
-      {/* 🔥 FAB (+) */}
-      <TouchableOpacity
-        style={styles.fab}
-        onPress={() => {
-          setIsEdit(false);
-          setNamaBaru("");
-          setKategoriBaru("");
-          setModalVisible(true);
-        }}
-      >
-        <Text style={styles.fabText}>＋</Text>
-      </TouchableOpacity>
-
-      {/* 🔥 MODAL POPUP */}
-      <Modal visible={modalVisible} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <View style={styles.modalBox}>
-
-            <Text style={styles.modalTitle}>
-              {isEdit ? "Edit Gear" : "Tambah Gear"}
-            </Text>
-
-            <TextInput
-              placeholder="Nama Gear"
-              placeholderTextColor="#888"
-              value={namaBaru}
-              onChangeText={setNamaBaru}
-              style={styles.input}
-            />
-
-            <TextInput
-              placeholder="Kategori"
-              placeholderTextColor="#888"
-              value={kategoriBaru}
-              onChangeText={setKategoriBaru}
-              style={styles.input}
-            />
-
-            <TouchableOpacity style={styles.btnSimpan} onPress={handleSave}>
-              <Text style={styles.textSimpan}>Simpan</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity onPress={() => setModalVisible(false)}>
-              <Text style={{ color: "red", marginTop: 10, textAlign: "center" }}>
-                Batal
-              </Text>
-            </TouchableOpacity>
-
-          </View>
-        </View>
-      </Modal>
+      {/* 🔥 BUTTON TAMBAH */}
+      {!showForm && (
+        <TouchableOpacity
+          style={styles.fab}
+          onPress={() => {
+            setShowForm(true);
+            setEditId(null);
+          }}
+        >
+          <Text style={styles.fabText}>＋</Text>
+        </TouchableOpacity>
+      )}
 
     </View>
   );
 }
 
-/* 🔹 STYLE */
+/*
+  🔥 STYLE
+*/
 const styles = StyleSheet.create({
+
   container: {
     flex: 1,
     backgroundColor: "#020617",
@@ -181,25 +220,33 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     color: "#E5E7EB",
-    marginBottom: 10,
+    marginBottom: 20,
+    fontWeight: "bold",
+  },
+
+  formContainer: {
+    backgroundColor: "#1E293B",
+    padding: 16,
+    borderRadius: 14,
+    marginBottom: 20,
   },
 
   input: {
-    backgroundColor: "#1E293B",
+    backgroundColor: "#0F172A",
     color: "#FFF",
-    marginBottom: 10,
-    padding: 10,
-    borderRadius: 8,
+    padding: 12,
+    borderRadius: 10,
+    marginBottom: 12,
   },
 
-  btnSimpan: {
+  saveButton: {
     backgroundColor: "#22C55E",
-    padding: 12,
+    padding: 14,
     borderRadius: 10,
     alignItems: "center",
   },
 
-  textSimpan: {
+  saveText: {
     color: "#FFF",
     fontWeight: "bold",
   },
@@ -221,23 +268,4 @@ const styles = StyleSheet.create({
     fontSize: 28,
   },
 
-  // 🔥 STYLE MODAL
-  modalBg: {
-    flex: 1,
-    justifyContent: "center",
-    backgroundColor: "rgba(0,0,0,0.5)",
-  },
-
-  modalBox: {
-    backgroundColor: "#020617",
-    margin: 20,
-    borderRadius: 10,
-    padding: 20,
-  },
-
-  modalTitle: {
-    color: "#FFF",
-    fontSize: 18,
-    marginBottom: 10,
-  },
 });

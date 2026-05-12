@@ -6,49 +6,70 @@ import {
   Image,
   TouchableOpacity,
   Animated,
+  ScrollView, // 🔥 TAMBAHAN: supaya konten bisa discroll
 } from "react-native";
 
 /*
   PENJELASAN:
-  File ini digunakan untuk menampilkan detail gear yang dipilih dari halaman sebelumnya.
-  Tidak ada fitur edit/hapus, hanya menampilkan informasi dan tombol kembali.
+  File ini digunakan untuk menampilkan detail gear
+  yang dipilih dari halaman sebelumnya.
+
+  Screen ini menerima data dari:
+  - HomeScreen
+  - KatalogScreen
+
+  Tidak ada fitur edit dan hapus.
+  Hanya menampilkan detail gear + tombol kembali.
 */
 
 export default function DetailGearScreen({ route, navigation }) {
 
   /*
     🔹 SAFE PARAM
-    Mengambil data yang dikirim dari halaman sebelumnya (route params).
-    Jika data kosong, akan menggunakan nilai default.
+    Mengambil data dari route params.
+    Jika kosong → gunakan default value
   */
   const params = route?.params || {};
 
+  /*
+    🔹 DATA GEAR
+    Data dikirim dari screen sebelumnya
+  */
   const title = params.title || "Detail Gear";
-  const kategori = params.kategori || "Camping Gear";
+
+  const kategori =
+    params.kategori || "Camping Gear";
+
   const desc =
     params.desc ||
     "Perlengkapan outdoor berkualitas untuk kebutuhan camping.";
+
   const img =
     params.img ||
     "https://images.unsplash.com/photo-1504280390368-397dc5d6f5c8";
 
   /*
-    🔹 ANIMASI (STATE)
-    fadeAnim → untuk opacity (muncul perlahan)
-    slideAnim → untuk pergeseran posisi (dari bawah ke atas)
+    🔹 STATE ANIMASI
+    fadeAnim  → efek muncul perlahan
+    slideAnim → efek naik dari bawah
   */
-  const fadeAnim = useRef(new Animated.Value(0)).current;
-  const slideAnim = useRef(new Animated.Value(40)).current;
+  const fadeAnim =
+    useRef(new Animated.Value(0)).current;
+
+  const slideAnim =
+    useRef(new Animated.Value(40)).current;
 
   /*
     🔹 USE EFFECT
-    Menjalankan animasi saat screen pertama kali dibuka
+    Menjalankan animasi saat halaman dibuka
   */
   useEffect(() => {
+
     Animated.parallel([
+
       /*
         🔥 ANIMASI FADE
-        opacity dari 0 → 1
+        opacity: 0 → 1
       */
       Animated.timing(fadeAnim, {
         toValue: 1,
@@ -58,79 +79,118 @@ export default function DetailGearScreen({ route, navigation }) {
 
       /*
         🔥 ANIMASI SLIDE
-        posisi dari bawah (40) → ke posisi normal (0)
+        posisi bawah → normal
       */
       Animated.timing(slideAnim, {
         toValue: 0,
         duration: 600,
         useNativeDriver: true,
       }),
+
     ]).start();
+
   }, []);
 
   return (
-    <View style={styles.container}>
 
-      {/* 🔹 IMAGE GEAR */}
-      {/* 
-        Menggunakan Animated.Image
-        agar gambar bisa dianimasikan (fade + slide)
+    /*
+      🔥 FIX:
+      Tambahkan ScrollView
+      supaya aman jika layar kecil
+    */
+    <ScrollView
+      style={styles.container}
+      showsVerticalScrollIndicator={false}
+    >
+
+      {/* ================= IMAGE ================= */}
+      {/*
+        Animated.Image digunakan
+        agar gambar ikut animasi
       */}
       <Animated.Image
         source={{ uri: img }}
         style={[
           styles.image,
           {
-            opacity: fadeAnim, // efek fade
-            transform: [{ translateY: slideAnim }], // efek naik
+            opacity: fadeAnim,
+            transform: [
+              { translateY: slideAnim },
+            ],
           },
         ]}
       />
 
-      {/* 🔹 KONTEN TEXT */}
+      {/* ================= CONTENT ================= */}
       {/*
-        Dibungkus Animated.View
-        agar teks ikut animasi fade + slide
+        Animated.View digunakan
+        agar text ikut animasi
       */}
       <Animated.View
         style={{
           opacity: fadeAnim,
-          transform: [{ translateY: slideAnim }],
+          transform: [
+            { translateY: slideAnim },
+          ],
         }}
       >
-        <Text style={styles.category}>{kategori}</Text>
-        <Text style={styles.title}>{title}</Text>
-        <Text style={styles.desc}>{desc}</Text>
+
+        {/* 🔹 KATEGORI */}
+        <Text style={styles.category}>
+          {kategori}
+        </Text>
+
+        {/* 🔹 JUDUL */}
+        <Text style={styles.title}>
+          {title}
+        </Text>
+
+        {/* 🔹 DESKRIPSI */}
+        <Text style={styles.desc}>
+          {desc}
+        </Text>
+
       </Animated.View>
 
-      {/* 🔹 TOMBOL KEMBALI */}
+      {/* ================= BUTTON ================= */}
       {/*
-        Tombol ini digunakan untuk kembali ke halaman sebelumnya
-        menggunakan navigation.goBack()
+        Tombol kembali
+        menuju halaman sebelumnya
       */}
       <TouchableOpacity
         style={styles.backButton}
         onPress={() => navigation.goBack()}
       >
-        <Text style={styles.backText}>Kembali</Text>
+        <Text style={styles.backText}>
+          Kembali
+        </Text>
       </TouchableOpacity>
 
-    </View>
+      {/* 🔥 SPACING BAWAH */}
+      <View style={{ height: 30 }} />
+
+    </ScrollView>
   );
 }
 
 /*
-  🔹 STYLE
-  Digunakan untuk mengatur tampilan UI
+  ================= STYLE =================
+  Mengatur tampilan UI
 */
 const styles = StyleSheet.create({
+
+  /*
+    🔹 CONTAINER
+  */
   container: {
     flex: 1,
     backgroundColor: "#020617",
     padding: 20,
   },
 
-  /* 🔹 STYLE GAMBAR */
+  /*
+    🔹 IMAGE STYLE
+  */
   image: {
     width: "100%",
     height: 240,
@@ -138,32 +198,53 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
 
-  /* 🔹 KATEGORI */
+  /*
+    🔹 KATEGORI TEXT
+  */
   category: {
     color: "#22C55E",
+    fontSize: 14,
+    marginBottom: 6,
   },
 
-  /* 🔹 JUDUL */
+  /*
+    🔹 TITLE TEXT
+  */
   title: {
-    fontSize: 24,
+    fontSize: 28,
+    fontWeight: "bold",
     color: "#E5E7EB",
+    marginBottom: 10,
   },
 
-  /* 🔹 DESKRIPSI */
+  /*
+    🔹 DESKRIPSI TEXT
+  */
   desc: {
     color: "#CBD5F5",
+    lineHeight: 24,
+    fontSize: 15,
   },
 
-  /* 🔹 TOMBOL KEMBALI */
+  /*
+    🔹 BUTTON KEMBALI
+  */
   backButton: {
     backgroundColor: "#22C55E",
-    padding: 12,
-    marginTop: 20,
-    borderRadius: 10,
+    padding: 14,
+    marginTop: 24,
+    borderRadius: 12,
+    alignItems: "center",
   },
 
+  /*
+    🔹 TEXT BUTTON
+  */
   backText: {
     color: "#FFF",
     textAlign: "center",
+    fontWeight: "bold",
+    fontSize: 16,
   },
+
 });
