@@ -1,4 +1,12 @@
-import React, { useState } from "react";
+/*
+  🔥 IMPORT
+  Menambahkan:
+  - useEffect → menjalankan GET data otomatis
+  - axios → koneksi REST API
+*/
+
+import React, { useState, useEffect } from "react";
+
 import {
   View,
   Text,
@@ -6,32 +14,33 @@ import {
   FlatList,
   TouchableOpacity,
   TextInput,
+  Alert,
 } from "react-native";
 
+/*
+  🔥 IMPORT AXIOS
+  Digunakan untuk REST API
+*/
+import axios from "axios";
+
 import GearListCard from "../components/GearListCard";
+
+/*
+  🔥 API URL
+  Ganti sesuai endpoint mockapi milik kamu
+*/
+const API_URL =
+  "https://6a0a996921e44562569624d8.mockapi.io/Gear";
 
 export default function GearListScreen() {
 
   /*
-    🔥 DATA GEAR
+    🔥 STATE DATA GEAR
   */
-  const [gear, setGear] = useState([
-    {
-      id: "1",
-      nama: "Tenda Dome",
-      kategori: "Tenda",
-      status: "Siap",
-    },
-    {
-      id: "2",
-      nama: "Sleeping Bag",
-      kategori: "Sleeping",
-      status: "Belum Dicek",
-    },
-  ]);
+  const [gear, setGear] = useState([]);
 
   /*
-    🔥 STATE FORM TAMBAH
+    🔥 STATE FORM
   */
   const [showForm, setShowForm] = useState(false);
 
@@ -44,126 +53,214 @@ export default function GearListScreen() {
   const [editId, setEditId] = useState(null);
 
   /*
-    🔥 TAMBAH DATA
+    🔥 GET DATA (READ)
+    Mengambil data dari MockAPI
   */
-  const tambahGear = () => {
+  const getGear = async () => {
+    try {
 
+      const response = await axios.get(API_URL);
+
+      setGear(response.data);
+
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  /*
+    🔥 useEffect
+    Menjalankan GET otomatis saat screen dibuka
+  */
+  useEffect(() => {
+    getGear();
+  }, []);
+
+  /*
+    🔥 POST DATA (CREATE)
+  */
+  const tambahGear = async () => {
+
+    /*
+      🔥 VALIDASI
+    */
     if (!namaBaru || !kategoriBaru) {
-      alert("Isi semua data");
+      Alert.alert("Error", "Data tidak boleh kosong");
       return;
     }
 
-    setGear([
-      ...gear,
-      {
-        id: Date.now().toString(),
+    try {
+
+      /*
+        🔥 KIRIM DATA KE API
+      */
+      await axios.post(API_URL, {
         nama: namaBaru,
         kategori: kategoriBaru,
         status: "Belum Dicek",
-      },
-    ]);
+      });
 
-    setNamaBaru("");
-    setKategoriBaru("");
-    setShowForm(false);
+      /*
+        🔥 REFRESH DATA
+      */
+      getGear();
+
+      /*
+        🔥 RESET FORM
+      */
+      setNamaBaru("");
+      setKategoriBaru("");
+      setShowForm(false);
+
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   /*
-    🔥 HAPUS DATA
+    🔥 DELETE DATA
   */
-  const hapusGear = (id) => {
-    setGear(gear.filter((item) => item.id !== id));
+  const hapusGear = async (id) => {
+
+    try {
+
+      /*
+        🔥 HAPUS DATA API
+      */
+      await axios.delete(`${API_URL}/${id}`);
+
+      /*
+        🔥 REFRESH DATA
+      */
+      getGear();
+
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   /*
-    🔥 UBAH STATUS
+    🔥 PUT DATA (UPDATE)
   */
-  const ubahStatus = (id, statusBaru) => {
-    setGear(
-      gear.map((item) =>
-        item.id === id
-          ? { ...item, status: statusBaru }
-          : item
-      )
-    );
+  const editGear = async (id) => {
+
+    try {
+
+      /*
+        🔥 UPDATE DATA
+      */
+      await axios.put(`${API_URL}/${id}`, {
+        nama: namaBaru,
+        kategori: kategoriBaru,
+      });
+
+      /*
+        🔥 REFRESH DATA
+      */
+      getGear();
+
+      /*
+        🔥 RESET
+      */
+      setNamaBaru("");
+      setKategoriBaru("");
+
+      setEditId(null);
+      setShowForm(false);
+
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   /*
-    🔥 EDIT DATA
+    🔥 FIX STATUS DROPDOWN
+    Mengubah status gear di MockAPI
   */
-  const editGear = () => {
+  const ubahStatus = async (id, statusBaru) => {
 
-    setGear(
-      gear.map((item) =>
-        item.id === editId
-          ? {
-              ...item,
-              nama: namaBaru,
-              kategori: kategoriBaru,
-            }
-          : item
-      )
-    );
+    try {
 
-    setEditId(null);
-    setNamaBaru("");
-    setKategoriBaru("");
-    setShowForm(false);
+      /*
+        🔥 UPDATE STATUS
+      */
+      await axios.put(`${API_URL}/${id}`, {
+        status: statusBaru,
+      });
+
+      /*
+        🔥 REFRESH DATA
+      */
+      getGear();
+
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   return (
     <View style={styles.container}>
 
-      {/* 🔥 TITLE */}
-      <Text style={styles.title}>🎒 Gear Saya</Text>
+      {/* 🔹 TITLE */}
+      <Text style={styles.title}>
+        🎒 Gear Saya
+      </Text>
 
-      {/* 🔥 FORM INPUT */}
+      {/* 🔥 FORM */}
       {showForm && (
-        <View style={styles.formContainer}>
+        <View style={{ marginBottom: 20 }}>
 
-          {/* 🔥 INPUT NAMA */}
+          {/* 🔹 INPUT NAMA */}
           <TextInput
             placeholder="Nama Gear"
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor="#888"
             value={namaBaru}
             onChangeText={setNamaBaru}
             style={styles.input}
           />
 
-          {/* 🔥 INPUT KATEGORI */}
+          {/* 🔹 INPUT KATEGORI */}
           <TextInput
-            placeholder="Kategori Gear"
-            placeholderTextColor="#94A3B8"
+            placeholder="Kategori"
+            placeholderTextColor="#888"
             value={kategoriBaru}
             onChangeText={setKategoriBaru}
             style={styles.input}
           />
 
-          {/* 🔥 BUTTON SIMPAN */}
+          {/* 🔥 BUTTON SIMPAN / UPDATE */}
           <TouchableOpacity
             style={styles.saveButton}
             onPress={() => {
+
+              /*
+                🔥 CEK EDIT / TAMBAH
+              */
               if (editId) {
-                editGear();
+                editGear(editId);
               } else {
                 tambahGear();
               }
             }}
           >
             <Text style={styles.saveText}>
-              {editId ? "Update Gear" : "Tambah Gear"}
+
+              {editId ? "Update Gear" : "Simpan Gear"}
+
             </Text>
           </TouchableOpacity>
-
         </View>
       )}
 
-      {/* 🔥 LIST GEAR */}
+      {/* 🔥 LIST DATA */}
       <FlatList
         data={gear}
         keyExtractor={(item) => item.id}
+
         renderItem={({ item }) => (
+
           <GearListCard
+
             item={item}
 
             /*
@@ -175,32 +272,52 @@ export default function GearListScreen() {
               🔥 EDIT
             */
             onEdit={() => {
-              setShowForm(true);
-              setEditId(item.id);
+
+              /*
+                🔥 ISI FORM
+              */
               setNamaBaru(item.nama);
               setKategoriBaru(item.kategori);
+
+              /*
+                🔥 SET EDIT MODE
+              */
+              setEditId(item.id);
+
+              /*
+                🔥 TAMPILKAN FORM
+              */
+              setShowForm(true);
             }}
 
             /*
-              🔥 STATUS
+              🔥 FIX STATUS DROPDOWN
             */
             onStatusChange={ubahStatus}
+
           />
         )}
       />
 
       {/* 🔥 BUTTON TAMBAH */}
-      {!showForm && (
-        <TouchableOpacity
-          style={styles.fab}
-          onPress={() => {
-            setShowForm(true);
-            setEditId(null);
-          }}
-        >
-          <Text style={styles.fabText}>＋</Text>
-        </TouchableOpacity>
-      )}
+      <TouchableOpacity
+        style={styles.fab}
+
+        onPress={() => {
+
+          /*
+            🔥 RESET FORM
+          */
+          setEditId(null);
+
+          setNamaBaru("");
+          setKategoriBaru("");
+
+          setShowForm(true);
+        }}
+      >
+        <Text style={styles.fabText}>＋</Text>
+      </TouchableOpacity>
 
     </View>
   );
@@ -220,25 +337,23 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     color: "#E5E7EB",
-    marginBottom: 20,
-    fontWeight: "bold",
+    marginBottom: 16,
   },
 
-  formContainer: {
-    backgroundColor: "#1E293B",
-    padding: 16,
-    borderRadius: 14,
-    marginBottom: 20,
-  },
-
+  /*
+    🔥 INPUT
+  */
   input: {
-    backgroundColor: "#0F172A",
+    backgroundColor: "#1E293B",
     color: "#FFF",
-    padding: 12,
-    borderRadius: 10,
-    marginBottom: 12,
+    marginBottom: 10,
+    padding: 10,
+    borderRadius: 8,
   },
 
+  /*
+    🔥 BUTTON SIMPAN
+  */
   saveButton: {
     backgroundColor: "#22C55E",
     padding: 14,
@@ -251,6 +366,9 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
 
+  /*
+    🔥 FLOAT BUTTON
+  */
   fab: {
     position: "absolute",
     bottom: 30,
@@ -267,5 +385,4 @@ const styles = StyleSheet.create({
     color: "#FFF",
     fontSize: 28,
   },
-
 });

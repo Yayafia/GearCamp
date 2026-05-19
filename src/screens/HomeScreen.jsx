@@ -7,6 +7,7 @@ import {
   Image,
   StatusBar,
   TouchableOpacity,
+  Alert,
 } from "react-native";
 
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -46,12 +47,31 @@ export default function HomeScreen() {
 
       <ScrollView showsVerticalScrollIndicator={false}>
         
-        <View style={styles.header}>
-          <Text style={styles.title}>GearCamp</Text>
-          <Text style={styles.subtitle}>
-            Katalog Perlengkapan Outdoor
-          </Text>
-        </View>
+        <View style={styles.headerRow}>
+
+  <View>
+    <Text style={styles.title}>GearCamp</Text>
+
+    <Text style={styles.subtitle}>
+      Katalog Perlengkapan Outdoor
+    </Text>
+  </View>
+
+  {/* 🔥 NOTIF */}
+  <TouchableOpacity
+    onPress={() =>
+      Alert.alert(
+        "Notifikasi Camp",
+        "🏕️ Jangan lupa cek perlengkapan camping sebelum berangkat!"
+      )
+    }
+  >
+    <Text style={{ fontSize: 24 }}>
+      🔔
+    </Text>
+  </TouchableOpacity>
+
+</View>
 
         <Image
           source={{
@@ -149,6 +169,13 @@ const styles = StyleSheet.create({
   },
 
   header:{ marginVertical:10 },
+  
+  headerRow:{
+    flexDirection:"row",
+    justifyContent:"space-between",
+    alignItems:"center",
+    marginVertical:10
+  },
 
   title:{
     fontSize:32,

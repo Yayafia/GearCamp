@@ -1,43 +1,67 @@
 import React from "react";
+
 import { NavigationContainer } from "@react-navigation/native";
-import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
-import { Home, Menu, Backpack, User } from "lucide-react-native";
+import { createBottomTabNavigator }
+from "@react-navigation/bottom-tabs";
 
-// 🔹 import screen (tetap)
+import { createNativeStackNavigator }
+from "@react-navigation/native-stack";
+
+import {
+  Home,
+  Menu,
+  Backpack,
+  User,
+} from "lucide-react-native";
+
+/*
+  🔹 IMPORT SCREEN
+*/
 import HomeScreen from "./src/screens/HomeScreen";
 import KatalogScreen from "./src/screens/KatalogScreen";
 import GearListScreen from "./src/screens/GearListScreen";
 import ProfileScreen from "./src/screens/ProfileScreen";
 import DetailGearScreen from "./src/screens/DetailGearScreen";
 
+import LoginScreen from "./src/screens/LoginScreen";
+import RegisterScreen from "./src/screens/RegisterScreen";
+
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
 /*
-  🔹 STACK untuk katalog + detail
-  - Tidak diubah
+  🔹 STACK KATALOG
 */
 function KatalogStack() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      
-      {/* 🔥 HALAMAN KATALOG */}
-      <Stack.Screen name="KatalogMain" component={KatalogScreen} />
 
-      {/* 🔥 HALAMAN DETAIL */}
-      <Stack.Screen name="DetailGear" component={DetailGearScreen} />
+      <Stack.Screen
+        name="KatalogMain"
+        component={KatalogScreen}
+      />
+
+      <Stack.Screen
+        name="DetailGear"
+        component={DetailGearScreen}
+      />
 
     </Stack.Navigator>
   );
 }
 
 /*
-  🔹 TAB NAVIGATION (NAVBAR TETAP)
-  - HANYA FIX di bagian Katalog
+  🔹 TAB NAVIGATION
 */
-function TabNavigator() {
+function TabNavigator({ route }) {
+
+  /*
+    🔥 AMBIL USERNAME LOGIN
+  */
+  const username =
+    route?.params?.username || "Guest";
+
   return (
     <Tab.Navigator
       screenOptions={{
@@ -47,66 +71,84 @@ function TabNavigator() {
         },
       }}
     >
-      {/* 🔹 TAB HOME (tidak diubah) */}
+
+      {/* 🔹 HOME */}
       <Tab.Screen
         name="Home"
         component={HomeScreen}
+        initialParams={{ username }}
         options={{
-          tabBarIcon: () => <Home color="#22C55E" />,
+          tabBarIcon: () =>
+            <Home color="#22C55E" />,
         }}
       />
 
-      {/* 🔥 FIX UTAMA DI SINI */}
+      {/* 🔹 KATALOG */}
       <Tab.Screen
         name="Katalog"
         component={KatalogStack}
         options={{
-          tabBarIcon: () => <Menu color="#22C55E" />,
+          tabBarIcon: () =>
+            <Menu color="#22C55E" />,
         }}
-
-        /*
-          🔥 FIX:
-          - Setiap klik tab Katalog
-          - SELALU kembali ke KatalogMain
-          - Tidak nyangkut di DetailGear
-        */
-        listeners={({ navigation }) => ({
-          tabPress: () => {
-            navigation.navigate("Katalog", {
-              screen: "KatalogMain",
-            });
-          },
-        })}
       />
 
-      {/* 🔹 TAB GEAR (tidak diubah) */}
+      {/* 🔹 GEAR */}
       <Tab.Screen
         name="Gear"
         component={GearListScreen}
         options={{
-          tabBarIcon: () => <Backpack color="#22C55E" />,
+          tabBarIcon: () =>
+            <Backpack color="#22C55E" />,
         }}
       />
 
-      {/* 🔹 TAB PROFILE (tidak diubah) */}
+      {/* 🔹 PROFILE */}
       <Tab.Screen
         name="Profile"
         component={ProfileScreen}
+        initialParams={{ username }}
         options={{
-          tabBarIcon: () => <User color="#22C55E" />,
+          tabBarIcon: () =>
+            <User color="#22C55E" />,
         }}
       />
+
     </Tab.Navigator>
   );
 }
 
 /*
-  🔹 ROOT APP (tidak diubah)
+  🔥 ROOT STACK
 */
 export default function App() {
   return (
     <NavigationContainer>
-      <TabNavigator />
+
+      <Stack.Navigator
+        screenOptions={{ headerShown: false }}
+      >
+
+        {/* 🔹 LOGIN */}
+        <Stack.Screen
+          name="Login"
+          component={LoginScreen}
+        />
+
+        {/* 🔹 REGISTER */}
+        <Stack.Screen
+          name="Register"
+          component={RegisterScreen}
+        />
+
+        {/* 🔹 MAIN APP */}
+        <Stack.Screen
+          name="MainApp"
+          component={TabNavigator}
+        />
+
+      </Stack.Navigator>
+
     </NavigationContainer>
   );
 }
