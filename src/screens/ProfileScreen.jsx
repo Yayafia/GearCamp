@@ -1,21 +1,25 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
 import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  Modal,
-  TextInput,
   Image,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
 /*
   🔥 IMPORT IMAGE PICKER
-  Digunakan untuk memilih foto dari galeri
 */
 import * as ImagePicker from "expo-image-picker";
+
+/*
+  🔥 IMPORT SUPABASE
+*/
+import { supabase } from "../libs/supabase";
 
 /*
   🔥 PROFILE SCREEN
@@ -101,7 +105,97 @@ export default function ProfileScreen({ route, navigation }) {
       🔹 SET FOTO BARU
     */
     if (!result.canceled) {
-      setProfileImage(result.assets[0].uri);
+
+  const image = result.assets[0];
+
+  const response = await fetch(image.uri);
+
+  const blob = await response.blob();
+
+  const fileName =
+    `profile-${Date.now()}.jpg`;
+
+  const { data, error } =
+    await supabase.storage
+      .from("profile")
+      .upload(fileName, blob, {
+        contentType: "image/jpeg",
+      });
+
+  if (error) {
+    console.log(error);
+    return;
+  }
+
+  const { data: publicUrl } =
+    supabase.storage
+      .from("profile")
+      .getPublicUrl(fileName);
+
+  setProfileImage(
+    publicUrl.publicUrl
+  );
+
+  console.log(publicUrl.publicUrl);
+}
+
+      /*
+        🔥 NAMA FILE
+      */
+      const fileName =
+        `profile-${Date.now()}.jpg`;
+
+      /*
+        🔥 AMBIL FILE
+      */
+      const response = await fetch(imageUri);
+
+      const blob = await response.blob();
+
+      const { data, error } =
+  await supabase.storage
+    .from("profile")
+    .upload(fileName, blob, {
+      contentType: "image/jpeg",
+    });
+
+console.log(data);
+console.log(error);
+
+      /*
+        🔥 JIKA BERHASIL
+      */
+      if (!error) {
+
+        /*
+          🔥 AMBIL URL FOTO
+        */
+        const { data: publicUrlData } =
+          supabase.storage
+            .from("profile")
+            .getPublicUrl(fileName);
+
+        /*
+          🔥 URL FOTO
+        */
+        const fotoUrl =
+          publicUrlData.publicUrl;
+
+        /*
+          🔥 SET FOTO PROFILE
+        */
+        setProfileImage(fotoUrl);
+
+        /*
+          🔥 UPDATE FOTO KE TABLE USERS
+        */
+        await supabase
+          .from("users")
+          .update({
+            foto: fotoUrl,
+          })
+          .eq("username", username);
+      }
     }
   };
 
@@ -199,8 +293,20 @@ export default function ProfileScreen({ route, navigation }) {
             {/* 🔹 BUTTON SIMPAN */}
             <TouchableOpacity
               style={styles.saveButton}
-              onPress={() => {
+              onPress={async () => {
+
+                /*
+                  🔥 UPDATE USERNAME
+                */
+                await supabase
+                  .from("users")
+                  .update({
+                    username: editUsername,
+                  })
+                  .eq("username", username);
+
                 setUsername(editUsername);
+
                 setShowModal(false);
               }}
             >
@@ -227,7 +333,7 @@ export default function ProfileScreen({ route, navigation }) {
 
     </ScrollView>
   );
-}
+
 
 /*
   🔹 STYLE
@@ -413,9 +519,6 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
 
-  /*
-    🔹 TEXT SIMPAN
-  */
   saveText: {
     color: "#FFF",
     fontWeight: "bold",

@@ -1,12 +1,18 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
 import {
-  View,
-  Text,
+  Alert,
   StyleSheet,
+  Text,
   TextInput,
   TouchableOpacity,
+  View,
 } from "react-native";
+
+/*
+  🔥 IMPORT SUPABASE
+*/
+import { supabase } from "../libs/supabase";
 
 /*
   🔥 REGISTER SCREEN
@@ -19,6 +25,56 @@ export default function RegisterScreen({ navigation }) {
   */
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+
+  /*
+    🔥 REGISTER USER
+  */
+  const registerUser = async () => {
+
+    /*
+      🔥 VALIDASI
+    */
+    if (!username || !password) {
+      Alert.alert("Error", "Data tidak boleh kosong");
+      return;
+    }
+
+    try {
+
+      /*
+        🔥 INSERT KE SUPABASE
+      */
+      const { error } = await supabase
+        .from("users")
+        .insert([
+          {
+            username: username,
+            password: password,
+          },
+        ]);
+
+      /*
+        🔥 CEK ERROR
+      */
+      if (error) {
+        console.log(error);
+        Alert.alert("Error", "Register gagal");
+        return;
+      }
+
+      /*
+        🔥 BERHASIL
+      */
+      Alert.alert("Berhasil", "Register berhasil");
+
+      navigation.replace("MainApp", {
+        username,
+      });
+
+    } catch (err) {
+      console.log(err);
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -48,11 +104,7 @@ export default function RegisterScreen({ navigation }) {
       {/* 🔹 BUTTON REGISTER */}
       <TouchableOpacity
         style={styles.button}
-        onPress={() =>
-          navigation.replace("MainApp", {
-            username,
-          })
-        }
+        onPress={registerUser}
       >
         <Text style={styles.buttonText}>Register</Text>
       </TouchableOpacity>

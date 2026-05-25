@@ -5,32 +5,28 @@
   - axios → koneksi REST API
 */
 
-import React, { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  TextInput,
   Alert,
+  FlatList,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
 /*
-  🔥 IMPORT AXIOS
-  Digunakan untuk REST API
+  🔥 IMPORT SUPABASE
 */
-import axios from "axios";
+/*
+  🔥 IMPORT SUPABASE
+*/
+import { supabase } from "../libs/supabase";
 
 import GearListCard from "../components/GearListCard";
 
-/*
-  🔥 API URL
-  Ganti sesuai endpoint mockapi milik kamu
-*/
-const API_URL =
-  "https://6a0a996921e44562569624d8.mockapi.io/Gear";
 
 export default function GearListScreen() {
 
@@ -53,20 +49,39 @@ export default function GearListScreen() {
   const [editId, setEditId] = useState(null);
 
   /*
-    🔥 GET DATA (READ)
-    Mengambil data dari MockAPI
-  */
-  const getGear = async () => {
-    try {
+  🔥 GET DATA (READ)
+  Mengambil data dari Supabase
+*/
+const getGear = async () => {
 
-      const response = await axios.get(API_URL);
+  try {
 
-      setGear(response.data);
+    /*
+      🔥 AMBIL DATA DARI SUPABASE
+    */
+    const { data, error } = await supabase
+      .from("gear")
+      .select("*");
 
-    } catch (error) {
+    /*
+      🔥 CEK ERROR
+    */
+    if (error) {
       console.log(error);
+      return;
     }
-  };
+
+    /*
+      🔥 SIMPAN DATA KE STATE
+    */
+    setGear(data);
+
+  } catch (error) {
+
+    console.log(error);
+
+  }
+};
 
   /*
     🔥 useEffect
@@ -92,13 +107,17 @@ export default function GearListScreen() {
     try {
 
       /*
-        🔥 KIRIM DATA KE API
-      */
-      await axios.post(API_URL, {
-        nama: namaBaru,
-        kategori: kategoriBaru,
-        status: "Belum Dicek",
-      });
+  🔥 TAMBAH DATA KE SUPABASE
+*/
+await supabase
+  .from("gear")
+  .insert([
+    {
+      nama: namaBaru,
+      kategori: kategoriBaru,
+      status: "Belum Dicek",
+    },
+  ]);
 
       /*
         🔥 REFRESH DATA
@@ -125,9 +144,12 @@ export default function GearListScreen() {
     try {
 
       /*
-        🔥 HAPUS DATA API
-      */
-      await axios.delete(`${API_URL}/${id}`);
+  🔥 HAPUS DATA SUPABASE
+*/
+await supabase
+  .from("gear")
+  .delete()
+  .eq("id", id);
 
       /*
         🔥 REFRESH DATA
@@ -147,12 +169,15 @@ export default function GearListScreen() {
     try {
 
       /*
-        🔥 UPDATE DATA
-      */
-      await axios.put(`${API_URL}/${id}`, {
-        nama: namaBaru,
-        kategori: kategoriBaru,
-      });
+  🔥 UPDATE DATA SUPABASE
+*/
+await supabase
+  .from("gear")
+  .update({
+    nama: namaBaru,
+    kategori: kategoriBaru,
+  })
+  .eq("id", id);
 
       /*
         🔥 REFRESH DATA
@@ -182,11 +207,14 @@ export default function GearListScreen() {
     try {
 
       /*
-        🔥 UPDATE STATUS
-      */
-      await axios.put(`${API_URL}/${id}`, {
-        status: statusBaru,
-      });
+  🔥 UPDATE STATUS SUPABASE
+*/
+await supabase
+  .from("gear")
+  .update({
+    status: statusBaru,
+  })
+  .eq("id", id);
 
       /*
         🔥 REFRESH DATA

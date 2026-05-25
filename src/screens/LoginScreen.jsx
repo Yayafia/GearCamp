@@ -1,12 +1,15 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
 import {
-  View,
-  Text,
+  Alert,
   StyleSheet,
+  Text,
   TextInput,
   TouchableOpacity,
+  View,
 } from "react-native";
+
+import { supabase } from "../libs/supabase";
 
 /*
   🔥 LOGIN SCREEN
@@ -20,6 +23,37 @@ export default function LoginScreen({ navigation }) {
   */
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+
+  /*
+  🔥 LOGIN USER
+*/
+const loginUser = async () => {
+
+  /*
+    🔥 CEK USER DI SUPABASE
+  */
+  const { data, error } = await supabase
+    .from("users")
+    .select("*")
+    .eq("username", username)
+    .eq("password", password);
+
+  /*
+    🔥 VALIDASI LOGIN
+  */
+  if (error || data.length === 0) {
+
+    Alert.alert("Error", "Username atau password salah");
+    return;
+  }
+
+  /*
+    🔥 LOGIN BERHASIL
+  */
+  navigation.replace("MainApp", {
+    username,
+  });
+};
 
   return (
     <View style={styles.container}>
@@ -53,11 +87,7 @@ export default function LoginScreen({ navigation }) {
       {/* 🔹 BUTTON LOGIN */}
       <TouchableOpacity
         style={styles.button}
-        onPress={() =>
-          navigation.replace("MainApp", {
-            username,
-          })
-        }
+        onPress={loginUser}
       >
         <Text style={styles.buttonText}>Login</Text>
       </TouchableOpacity>
